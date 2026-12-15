@@ -3594,6 +3594,10 @@
 		"SAVE": "Salva"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI tramite Gauzy",
+		"COMPANY_SCOPE": "Solo la domanda viene inviata a Gauzy. La risposta scompare dopo un minuto e non viene salvata nella cronologia del browser.",
+		"COMPANY_UNAVAILABLE": "Company SI non è disponibile per questa organizzazione.",
+		"COMPANY_EMPTY": "Nessuna fonte autorizzata trovata.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "Elimina conversazione",
 		"CONFIGURATION": "Configurazione",

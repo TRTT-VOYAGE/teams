@@ -9,6 +9,7 @@ import {
 } from 'ai';
 import { NextResponse } from 'next/server';
 import { APP_NAME } from '@/core/constants/config/constants';
+import { connectedAssistantEnabled } from '@/core/lib/ai/connected-assistant';
 import { createChatProvider, DEFAULT_CHAT_MODEL } from '@/core/lib/chat/chat-provider';
 import { createGuardedDownload, refuseImageUrls, resolveFileUrls } from '@/core/lib/chat/resolve-file-urls';
 import { streamFirstAnswer, TEXT_CHAIN_BUDGET, type StreamLink } from '@/core/lib/ai/provider-chain';
@@ -207,6 +208,7 @@ async function ownProviderResponse(config: ChatRequestConfig, prompt: ModelMessa
  * request too.
  */
 export async function POST(req: Request) {
+	if (connectedAssistantEnabled()) return new Response(null, { status: 404 });
 	const foreign = refuseForeignOrigin(req);
 	if (foreign) return foreign;
 	// The guard's own status: 401 for a refused session, 503 when Gauzy could not answer (an outage must not look

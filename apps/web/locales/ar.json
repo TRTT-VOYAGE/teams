@@ -3594,6 +3594,10 @@
 		"SAVE": "حفظ"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI عبر Gauzy",
+		"COMPANY_SCOPE": "يُرسل سؤالك فقط إلى Gauzy. تختفي الإجابة بعد دقيقة ولا تُحفظ في سجلّ المتصفح.",
+		"COMPANY_UNAVAILABLE": "لا تتوفر خدمة Company SI لهذه المؤسسة.",
+		"COMPANY_EMPTY": "لم يتم العثور على مصادر معتمدة.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "حذف المحادثة",
 		"CONFIGURATION": "الإعدادات",

@@ -1,6 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { connectedAssistantEnabled } from '@/core/lib/ai/connected-assistant';
+import { ConnectedAssistant } from './components/connected-assistant';
 import { withAuthentication } from '@/core/components/layouts/app/authenticator';
 import { PageLayout } from '@/core/components/layouts/default-layout';
 import { ChatConfigDialog } from '@/core/components/features/chat-panel/components/chat-config-dialog';
@@ -19,6 +21,24 @@ import { useHiddenChatwootBubble } from '@/core/components/integration/chatwoot/
 
 /** Ever SI on a page of its own; elsewhere it opens in the panel beside the page (`ever-si-panel.tsx`). */
 function AssistantPageContent() {
+	return connectedAssistantEnabled() ? <ConnectedPage /> : <StandalonePage />;
+}
+
+function ConnectedPage() {
+	const t = useTranslations();
+	const isMobile = useIsMobile();
+	useHiddenChatwootBubble(isMobile);
+	return (
+		<PageLayout title={t('chatView.ASSISTANT')} className="flex-1 p-0">
+			<div className="absolute inset-0 flex flex-col">
+				<ConnectedAssistant />
+			</div>
+			<EverSiDockButton />
+		</PageLayout>
+	);
+}
+
+function StandalonePage() {
 	const t = useTranslations();
 	// On a phone the support bubble would sit on the composer's send button.
 	const isMobile = useIsMobile();

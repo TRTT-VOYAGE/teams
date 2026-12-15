@@ -3594,6 +3594,10 @@
 		"SAVE": "Save"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI via Gauzy",
+		"COMPANY_SCOPE": "Only your question goes to Gauzy. The answer clears after one minute and stays out of browser history.",
+		"COMPANY_UNAVAILABLE": "Company SI is unavailable for this organization.",
+		"COMPANY_EMPTY": "No approved evidence found.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "Delete conversation",
 		"CONFIGURATION": "Configuration",

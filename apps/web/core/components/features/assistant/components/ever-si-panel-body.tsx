@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { connectedAssistantEnabled } from '@/core/lib/ai/connected-assistant';
+import { ConnectedAssistant } from './connected-assistant';
 import { Button } from '@/core/components/duplicated-components/_button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/core/components/common/tooltip';
 import { ChatConfigDialog } from '@/core/components/features/chat-panel/components/chat-config-dialog';
@@ -49,7 +51,27 @@ function FullPageLink({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
  * Ever SI inside the panel: the conversation of the `/assistant` page (`useAssistantView`) under a compact header,
  * the composer at the foot and the disclosure line under it.
  */
-export function EverSiPanelBody({ title, onClose, onOpenFullPage }: Readonly<EverSiPanelBodyProps>) {
+export function EverSiPanelBody(props: Readonly<EverSiPanelBodyProps>) {
+	return connectedAssistantEnabled() ? <ConnectedPanel {...props} /> : <StandalonePanel {...props} />;
+}
+
+function ConnectedPanel({ title, onClose, onOpenFullPage }: Readonly<EverSiPanelBodyProps>) {
+	const t = useTranslations();
+	return (
+		<>
+			<header className="flex h-12 shrink-0 items-center gap-1 hairline-b border-border ps-4 pe-2">
+				<div className="min-w-0 flex-1">{title}</div>
+				<FullPageLink onNavigate={onOpenFullPage} />
+				<AssistantTopBarAction label={t('chatView.COLLAPSE_ASSISTANT')} onClick={onClose}>
+					<X />
+				</AssistantTopBarAction>
+			</header>
+			<ConnectedAssistant />
+		</>
+	);
+}
+
+function StandalonePanel({ title, onClose, onOpenFullPage }: Readonly<EverSiPanelBodyProps>) {
 	const t = useTranslations();
 	const {
 		chat,

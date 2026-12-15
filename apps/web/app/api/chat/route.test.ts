@@ -107,6 +107,19 @@ afterEach(() => {
 });
 
 describe('POST /api/chat', () => {
+	it('never uses a personal key or the provider chain in connected mode', async () => {
+		const previous = process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED;
+		try {
+			process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED = 'true';
+			expect((await POST(chatRequest({ apiKey: 'fixture', provider: 'custom' }))).status).toBe(404);
+			expect((await POST(chatRequest(undefined))).status).toBe(404);
+			expect(mockGuardedFetch).not.toHaveBeenCalled();
+			expect(globalFetch).not.toHaveBeenCalled();
+		} finally {
+			if (previous === undefined) delete process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED;
+			else process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED = previous;
+		}
+	});
 	it('answers 401 without a signed-in session, before calling any provider', async () => {
 		mockAuthenticatedGuard.mockResolvedValue(refused(401));
 		const request = chatRequest({ apiKey: 'sk-test', provider: 'custom', baseURL: 'https://api.example.com/v1' });
