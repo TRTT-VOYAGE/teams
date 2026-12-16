@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { connectedAssistantEnabled } from '@/core/lib/ai/connected-assistant';
 import { useAtomValue } from 'jotai';
 import { activeTeamIdState, activeWorkspaceIdState, userState } from '@/core/stores';
 import { chatHistoryKey, pruneExpiredChatHistory } from '@/core/components/features/chat-panel/chat-history';
@@ -24,7 +25,7 @@ export function useEverSiScopeWatcher() {
 	useEffect(() => {
 		// No user yet is not the end of a scope (the account may still be loading); sign-out ends it
 		// (clearChatHistoryForUser).
-		if (!userId) {
+		if (!userId || connectedAssistantEnabled()) {
 			return;
 		}
 		setLiveChatScope(chatHistoryKey({ userId, workspaceId, teamId }));

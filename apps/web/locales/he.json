@@ -3594,6 +3594,10 @@
 		"SAVE": "שמירה"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI דרך Gauzy",
+		"COMPANY_SCOPE": "רק השאלה נשלחת אל Gauzy. התשובה נמחקת כעבור דקה ואינה נשמרת בהיסטוריית הדפדפן.",
+		"COMPANY_UNAVAILABLE": "שירות Company SI אינו זמין לארגון הזה.",
+		"COMPANY_EMPTY": "לא נמצאו מקורות מאושרים.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "מחק שיחה",
 		"CONFIGURATION": "הגדרות",

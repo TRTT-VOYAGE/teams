@@ -3594,6 +3594,10 @@
 		"SAVE": "保存"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "通过 Gauzy 使用 Company SI",
+		"COMPANY_SCOPE": "只有你的问题会发送至 Gauzy。回答将在一分钟后清除，也不会保存到浏览器历史记录。",
+		"COMPANY_UNAVAILABLE": "此组织暂时无法使用 Company SI。",
+		"COMPANY_EMPTY": "未找到获准使用的依据。",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "删除对话",
 		"CONFIGURATION": "配置",

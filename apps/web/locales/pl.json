@@ -3594,6 +3594,10 @@
 		"SAVE": "Zapisz"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI przez Gauzy",
+		"COMPANY_SCOPE": "Do Gauzy trafia tylko pytanie. Odpowiedź znika po minucie i nie jest zapisywana w historii przeglądarki.",
+		"COMPANY_UNAVAILABLE": "Company SI jest niedostępne dla tej organizacji.",
+		"COMPANY_EMPTY": "Nie znaleziono zatwierdzonych źródeł.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "Usuń rozmowę",
 		"CONFIGURATION": "Konfiguracja",

@@ -3594,6 +3594,10 @@
 		"SAVE": "Opslaan"
 	},
 	"chatView": {
+		"COMPANY_TITLE": "Company SI via Gauzy",
+		"COMPANY_SCOPE": "Alleen je vraag gaat naar Gauzy. Het antwoord verdwijnt na één minuut en komt niet in de browsergeschiedenis.",
+		"COMPANY_UNAVAILABLE": "Company SI is niet beschikbaar voor deze organisatie.",
+		"COMPANY_EMPTY": "Geen goedgekeurde bronnen gevonden.",
 		"HEADER_TITLE": "Ever SI",
 		"CLEAR_CONVERSATION": "Gesprek verwijderen",
 		"CONFIGURATION": "Configuratie",
