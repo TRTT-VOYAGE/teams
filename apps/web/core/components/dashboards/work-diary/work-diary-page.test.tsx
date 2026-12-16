@@ -186,6 +186,7 @@ function stateOf(overrides: Partial<WorkDiaryPageState> = {}): WorkDiaryPageStat
 		isPlanError: false,
 		refetchPlans: jest.fn(),
 		isUpdating: false,
+		memberName: null,
 		timesheetsPath: null,
 		pickDay: jest.fn(),
 		showToday: jest.fn(),

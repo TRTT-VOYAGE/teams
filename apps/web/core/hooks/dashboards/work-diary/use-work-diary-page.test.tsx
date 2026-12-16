@@ -71,6 +71,7 @@ describe('useWorkDiaryPage, the view its link names', () => {
 		mockSearch = 'date=2024-01-09&view=week';
 		const { result } = renderHook(() => useWorkDiaryPage());
 
+		expect(result.current.memberName).toBe('Mia Member');
 		expect(result.current.view).toBe('week');
 		expect(mockWeekRead).toHaveBeenLastCalledWith(
 			expect.objectContaining({

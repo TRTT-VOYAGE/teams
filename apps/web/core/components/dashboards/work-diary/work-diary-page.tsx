@@ -326,6 +326,7 @@ function WorkDiaryPageContent() {
 			</div>
 			<DiaryTaskReuseLayers reuse={taskReuse} />
 			<DiarySlotSheet
+				memberName={page.memberName}
 				slot={openSlot}
 				day={page.day}
 				activities={page.diary.activities}

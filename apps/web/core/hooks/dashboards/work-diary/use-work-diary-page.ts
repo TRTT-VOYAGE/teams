@@ -236,6 +236,7 @@ export function useWorkDiaryPage() {
 		isPlanError,
 		refetchPlans: loadEmployeeDailyPlans,
 		isUpdating: isDayUpdating || isWeekSheetUpdating,
+		memberName: userName || null,
 		timesheetsPath: canOpenTimesheets ? timesheetsPath : null,
 		pickDay,
 		showToday,
