@@ -21,7 +21,7 @@ jest.mock('@/core/lib/helpers/cookies', () => ({
 // The module reaches the sign-in hooks, whose auth library ships as ES modules Jest does not read
 jest.mock('@/core/lib/utils/dashboards/team', () => ({ timesheetPathOf: () => '/reports/timesheet/user' }));
 jest.mock('@/core/hooks/queries/user-user.query', () => ({
-	useUserQuery: () => ({ data: { id: 'user', name: 'Mia Member', employee: { id: 'member' } } })
+	useUserQuery: () => ({ data: { id: 'user', firstName: 'Mia', lastName: 'Member', employee: { id: 'member' } } })
 }));
 jest.mock('@/core/hooks/organizations/teams/use-team-member', () => ({
 	useIsMemberManager: () => ({ isTeamManager: false })
