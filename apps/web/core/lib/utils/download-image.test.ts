@@ -91,6 +91,7 @@ describe('screenshotFileStemOf', () => {
 		);
 	});
 
+	// cspell:words Kabila Mwamba
 	it('keeps letters of every alphabet', () => {
 		const stem = screenshotFileStemOf('Kabila Mwamba 東京', TAKEN_AT);
 		expect(stem).toBe('screenshot-Kabila-Mwamba-東京-2026-11-09-0910');

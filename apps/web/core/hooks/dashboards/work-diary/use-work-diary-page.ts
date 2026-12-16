@@ -204,7 +204,8 @@ export function useWorkDiaryPage() {
 	const isWeekSheetUpdating = isWeekView && weekSheet.isUpdating;
 	// A manager also reviews their own day with the team's, in Reports › Timesheets
 	const canOpenTimesheets = isOrganizationRole(user?.role?.name) || isTeamManager;
-	const userName = user?.name || user?.firstName || user?.lastName || user?.username || '';
+	const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim();
+	const userName = user?.name?.trim() || fullName || user?.username || '';
 	const timesheetsPath = user?.id ? timesheetPathOf(user.id, userName) : null;
 
 	return {
@@ -236,6 +237,7 @@ export function useWorkDiaryPage() {
 		isPlanError,
 		refetchPlans: loadEmployeeDailyPlans,
 		isUpdating: isDayUpdating || isWeekSheetUpdating,
+		memberName: userName || null,
 		timesheetsPath: canOpenTimesheets ? timesheetsPath : null,
 		pickDay,
 		showToday,

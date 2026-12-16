@@ -1,4 +1,4 @@
-import BaseConfig, { legalLinksFrom } from './config.base';
+import { legalLinksFrom } from './config.base';
 
 describe('the Terms and privacy links of the branding', () => {
 	it("are Ever's until the deployment sets its own", () => {
@@ -25,11 +25,22 @@ describe('the Terms and privacy links of the branding', () => {
 	});
 
 	it('are read from TERMS_LINK and PRIVACY_POLICY_LINK', () => {
-		const links = legalLinksFrom({
-			termsLink: process.env.TERMS_LINK,
-			privacyPolicyLink: process.env.PRIVACY_POLICY_LINK
-		});
-
-		expect(BaseConfig.branding).toMatchObject(links);
+		const env = process.env;
+		try {
+			process.env = {
+				...env,
+				TERMS_LINK: 'https://tenant.example/terms',
+				PRIVACY_POLICY_LINK: 'https://tenant.example/privacy'
+			};
+			jest.isolateModules(() => {
+				const config = jest.requireActual<typeof import('./config.base')>('./config.base').default;
+				expect(config.branding).toMatchObject({
+					termsLink: 'https://tenant.example/terms',
+					privacyPolicyLink: 'https://tenant.example/privacy'
+				});
+			});
+		} finally {
+			process.env = env;
+		}
 	});
 });
