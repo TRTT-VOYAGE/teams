@@ -36,6 +36,10 @@ export const apiRoutes: ApiRoute[] = [
 		verbs: ['GET', 'POST']
 	},
 	{
+		path: '/api/assistant/consultation',
+		verbs: ['GET', 'POST']
+	},
+	{
 		path: '/api/auth/[...nextauth]',
 		verbs: ['GET', 'POST']
 	},
