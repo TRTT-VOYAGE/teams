@@ -3,8 +3,10 @@ import { authenticatedGuard } from '@/core/services/server/guards/authenticated-
 import { GET, POST } from './route';
 
 // Exercise the real service codec directly, including before the workspace has built dist.
-jest.mock('@ever-teams/services', () =>
-	jest.requireActual('../../../../../../packages/services/src/company-consultation')
+jest.mock(
+	'@ever-teams/services',
+	() => jest.requireActual('../../../../../../packages/services/src/company-consultation'),
+	{ virtual: true }
 );
 jest.mock('@/core/constants/config/constants', () => ({ GAUZY_API_SERVER_URL: 'https://gauzy.example/api' }));
 jest.mock('@/core/services/server/guards/authenticated-guard-app', () => ({ authenticatedGuard: jest.fn() }));
