@@ -36,7 +36,9 @@ const result = { answer: 'Approved guide', evidence: [{ source: 'gauzy', recordI
 async function submit() {
 	const input = await screen.findByRole('textbox');
 	fireEvent.change(input, { target: { value: 'Which guide?' } });
-	fireEvent.click(screen.getByRole('button', { name: 'chatView.SEND' }));
+	await act(async () => {
+		fireEvent.click(screen.getByRole('button', { name: 'chatView.SEND' }));
+	});
 }
 function changeScope(next: Partial<typeof mockScope>) {
 	act(() => {
@@ -110,5 +112,63 @@ describe('connected assistant', () => {
 		await screen.findByText('chatView.COMPANY_UNAVAILABLE');
 		expect(screen.queryByRole('textbox')).toBeNull();
 		expect(client.ask).toHaveBeenCalledTimes(1);
+	});
+	it('keeps a replacement request active when the stopped request finishes late', async () => {
+		let first!: (reply: CompanyAnswer) => void;
+		let second!: (reply: CompanyAnswer) => void;
+		client.ask
+			.mockImplementationOnce(
+				() =>
+					new Promise<CompanyAnswer>((resolve) => {
+						first = resolve;
+					})
+			)
+			.mockImplementationOnce(
+				() =>
+					new Promise<CompanyAnswer>((resolve) => {
+						second = resolve;
+					})
+			);
+		render(<ConnectedAssistant />);
+		await submit();
+		fireEvent.click(screen.getByRole('button', { name: 'chatView.STOP' }));
+		expect(client.ask.mock.calls[0][1].aborted).toBe(true);
+		await submit();
+		await act(async () => first(result));
+		expect(screen.queryByText('Approved guide')).toBeNull();
+		expect(screen.getByRole('button', { name: 'chatView.STOP' })).toBeTruthy();
+		expect(client.ask.mock.calls[1][1].aborted).toBe(false);
+		await act(async () => second({ ...result, answer: 'Replacement' }));
+		expect(screen.getByText('Replacement')).toBeTruthy();
+	});
+	it('aborts a pending consultation when unmounted', async () => {
+		let finish!: (reply: CompanyAnswer) => void;
+		client.ask.mockImplementationOnce(
+			() =>
+				new Promise<CompanyAnswer>((resolve) => {
+					finish = resolve;
+				})
+		);
+		const view = render(<ConnectedAssistant />);
+		await submit();
+		view.unmount();
+		expect(client.ask.mock.calls[0][1].aborted).toBe(true);
+		await act(async () => finish(result));
+		expect(screen.queryByText('Approved guide')).toBeNull();
+	});
+	it('clears the answer and evidence after one minute', async () => {
+		jest.useFakeTimers();
+		try {
+			render(<ConnectedAssistant />);
+			await submit();
+			expect(screen.getByText('Approved guide')).toBeTruthy();
+			act(() => jest.advanceTimersByTime(59999));
+			expect(screen.getByText('manual')).toBeTruthy();
+			act(() => jest.advanceTimersByTime(1));
+			expect(screen.queryByText('Approved guide')).toBeNull();
+			expect(screen.queryByText('manual')).toBeNull();
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 });
