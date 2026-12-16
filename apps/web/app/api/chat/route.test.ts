@@ -93,7 +93,9 @@ function resolvesTo(...addresses: string[]) {
 	mockLookup.mockResolvedValue(addresses.map((address) => ({ address, family: address.includes(':') ? 6 : 4 })));
 }
 
+const previousChatFlag = process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED;
 beforeEach(() => {
+	process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED = 'false';
 	mockAuthenticatedGuard.mockResolvedValue(SIGNED_IN);
 	resolvesTo('93.184.215.14');
 	mockGuardedFetch.mockImplementation(async () => completionStream('Hello'));
@@ -103,6 +105,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	if (previousChatFlag === undefined) delete process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED;
+	else process.env.NEXT_PUBLIC_GAUZY_SI_CHAT_ENABLED = previousChatFlag;
 	global.fetch = originalFetch;
 });
 

@@ -2,6 +2,10 @@ import { companyConsultations, readCompanyAnswer } from '@ever-teams/services';
 import { authenticatedGuard } from '@/core/services/server/guards/authenticated-guard-app';
 import { GET, POST } from './route';
 
+// Exercise the real service codec directly, including before the workspace has built dist.
+jest.mock('@ever-teams/services', () =>
+	jest.requireActual('../../../../../../packages/services/src/company-consultation')
+);
 jest.mock('@/core/constants/config/constants', () => ({ GAUZY_API_SERVER_URL: 'https://gauzy.example/api' }));
 jest.mock('@/core/services/server/guards/authenticated-guard-app', () => ({ authenticatedGuard: jest.fn() }));
 jest.mock('@/core/lib/ai/rate-limit', () => ({ takeAiCall: () => ({ allowed: true }) }));
@@ -70,6 +74,18 @@ describe('connected Gauzy consultations', () => {
 		}
 		expect(check).not.toHaveBeenCalled();
 		expect(send).not.toHaveBeenCalled();
+	});
+
+	it('requires the current team or an explicit no-team expectation', async () => {
+		const missing = req();
+		missing.headers.delete('x-expected-team');
+		expect((await GET(missing)).status).toBe(403);
+		expect((await GET(req(undefined, { 'x-expected-team': '' }))).status).toBe(403);
+		check.mockResolvedValue({ ...auth, teamId: undefined });
+		expect((await GET(req())).status).toBe(403);
+		expect(send).not.toHaveBeenCalled();
+		send.mockResolvedValueOnce(Response.json({ available: true }));
+		expect((await GET(req(undefined, { 'x-expected-team': '' }))).status).toBe(200);
 	});
 
 	it('uses the live scoped user and projects only local availability and a completed answer', async () => {

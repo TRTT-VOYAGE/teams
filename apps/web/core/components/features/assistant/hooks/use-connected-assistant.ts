@@ -78,7 +78,7 @@ function headers(scope: ConsultationScope) {
 		'x-expected-organization': scope.organizationId,
 		'x-expected-user': scope.userId
 	};
-	if (scope.teamId) values['x-expected-team'] = scope.teamId;
+	values['x-expected-team'] = scope.teamId ?? '';
 	if (tab.held) {
 		if (!tab.accessToken || tab.organizationId !== scope.organizationId) throw new Error('Scope changed');
 		values.Authorization = 'Bearer ' + tab.accessToken;

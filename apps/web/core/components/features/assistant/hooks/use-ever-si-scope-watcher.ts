@@ -19,7 +19,7 @@ export function useEverSiScopeWatcher() {
 	const userId = user?.id;
 
 	useEffect(() => {
-		if (!connectedAssistantEnabled()) pruneExpiredChatHistory();
+		pruneExpiredChatHistory();
 	}, []);
 
 	useEffect(() => {

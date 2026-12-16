@@ -45,7 +45,7 @@ async function serve(req: Request) {
 		req.headers.get('x-expected-user') !== user.id ||
 		req.headers.get('x-expected-tenant') !== tenantId ||
 		req.headers.get('x-expected-organization') !== organizationId ||
-		(req.headers.has('x-expected-team') && req.headers.get('x-expected-team') !== teamId)
+		req.headers.get('x-expected-team') !== (teamId ?? '')
 	)
 		return refuse(403);
 	let turn: CompanyQuestion | undefined;
