@@ -29,7 +29,10 @@ jest.mock('@/core/lib/auth/jwt-utils', () => ({
 		exp: Date.now() / 1000 + 120
 	})
 }));
-jest.mock('@ever-teams/services', () => ({ companyConsultations: { available: jest.fn(), ask: jest.fn() } }));
+// Virtual: the package resolves to its dist folder, which is not built when only the web tests run.
+jest.mock('@ever-teams/services', () => ({ companyConsultations: { available: jest.fn(), ask: jest.fn() } }), {
+	virtual: true
+});
 
 const client = jest.mocked(companyConsultations);
 const result = { answer: 'Approved guide', evidence: [{ source: 'gauzy', recordId: 'manual', observedAt: 100 }] };

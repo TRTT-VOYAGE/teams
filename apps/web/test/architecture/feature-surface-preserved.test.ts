@@ -2103,10 +2103,12 @@ describe('Ever Teams feature surface preservation', () => {
 		// 420 files and 537 verbs with the call that adds one assignee to a task (/api/tasks/[id]/members/[employeeId] PUT).
 		// 421 files and 538 verbs with the licence summary of a self-hosted workspace (/api/licence-summary GET; #5960,
 		// ever-gauzy #12344).
-		expect(routes.filter((value) => /\/route\.[jt]s$/.test(value))).toHaveLength(421);
+		// 422 files and 540 verbs with a question to the approved company sources (/api/assistant/consultation GET and
+		// POST; #5994).
+		expect(routes.filter((value) => /\/route\.[jt]s$/.test(value))).toHaveLength(422);
 		expect(
 			routes.filter((value) => /\/route\.[jt]s::(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(value))
-		).toHaveLength(538);
+		).toHaveLength(540);
 		expect(routes).toEqual(
 			expect.arrayContaining([
 				// Proxy mode twin of Gauzy's e-mail verification status (#5677)
