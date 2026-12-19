@@ -173,6 +173,21 @@ describe('connected Gauzy consultations', () => {
 		expect(send.mock.calls.every(([, options]) => options.method === 'GET')).toBe(true);
 	});
 
+	it('distinguishes an unreadable membership service from a denied team and never forwards the question', async () => {
+		const tab = { 'x-tab-team-id': requestId, 'x-expected-team': requestId };
+		check.mockResolvedValue({ ...auth, user: { ...auth.user, employee: { id: 'employee' } } });
+		send.mockRejectedValueOnce(new TypeError('redirect blocked'))
+			.mockResolvedValueOnce(new Response('{'))
+			.mockResolvedValueOnce(new Response(null, { status: 401 }));
+		for (const expected of [503, 503, 403]) {
+			const response = await POST(req(input, tab));
+			expect(response.status).toBe(expected);
+			expect(await response.json()).toEqual({ available: false });
+		}
+		expect(send).toHaveBeenCalledTimes(3);
+		expect(send.mock.calls.every(([, options]) => options.method === 'GET')).toBe(true);
+	});
+
 	it('uses the live scoped user and projects only local availability and a completed answer', async () => {
 		send.mockResolvedValueOnce(
 			Response.json({ available: true, profiles: true, credential: 'hidden' })

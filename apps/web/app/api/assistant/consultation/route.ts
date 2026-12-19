@@ -100,20 +100,8 @@ async function serve(req: Request) {
 		(tabTeam !== null && tabTeam !== expectedTeam)
 	)
 		return refuse(403);
-	let turn: CompanyQuestion | undefined;
-	if (req.method === 'POST') {
-		if (req.headers.get('content-type')?.split(';')[0] !== 'application/json') return refuse(415);
-		try {
-			turn = parseCompanyQuestion(JSON.parse(await readCompanyBody(req, 32768)));
-		} catch {
-			return refuse(400);
-		}
-		const verdict = takeAiCall(limits, user.id, req.headers);
-		if (!verdict.allowed) return rateLimitedResponse(verdict);
-	}
-	const path = turn
-		? '/ai-chat/conversations/' + turn.conversationId + '/consultations'
-		: '/ever-connect/company-consultation';
+	const turn = await readTurn(req, user.id);
+	if (turn instanceof Response) return turn;
 	const signal = AbortSignal.any([req.signal, AbortSignal.timeout(10000)]);
 	if (expectedTeam !== (teamId ?? '')) {
 		// Held cross-organization sessions already have their own checked tab
@@ -128,6 +116,32 @@ async function serve(req: Request) {
 		)
 			return refuse(403);
 	}
+	return forwardConsultation({ tenantId, organizationId, access_token }, signal, turn);
+}
+
+async function readTurn(req: Request, userId: string): Promise<CompanyQuestion | Response | undefined> {
+	let turn: CompanyQuestion | undefined;
+	if (req.method === 'POST') {
+		if (req.headers.get('content-type')?.split(';')[0] !== 'application/json') return refuse(415);
+		try {
+			turn = parseCompanyQuestion(JSON.parse(await readCompanyBody(req, 32768)));
+		} catch {
+			return refuse(400);
+		}
+		const verdict = takeAiCall(limits, userId, req.headers);
+		if (!verdict.allowed) return rateLimitedResponse(verdict);
+	}
+	return turn;
+}
+
+async function forwardConsultation(
+	{ tenantId, organizationId, access_token }: { tenantId: string; organizationId: string; access_token: string },
+	signal: AbortSignal,
+	turn?: CompanyQuestion
+) {
+	const path = turn
+		? '/ai-chat/conversations/' + turn.conversationId + '/consultations'
+		: '/ever-connect/company-consultation';
 	const response = await fetch(
 		GAUZY_API_SERVER_URL + path + '?organizationId=' + encodeURIComponent(organizationId),
 		{
