@@ -305,6 +305,12 @@ jobs:
         env:
           NODE_OPTIONS: '--dns-result-order=ipv4first'
 
+      # The app imports @ever-teams/services from its built files, and the install above builds nothing. Without this step
+      # every route and page that reaches the package fails to compile.
+      - name: Build the workspace packages the app imports
+        timeout-minutes: 10
+        run: yarn build:services
+
       - name: Playwright route-handler suite
         timeout-minutes: 60
         run: yarn workspace @ever-teams/web pw:api
