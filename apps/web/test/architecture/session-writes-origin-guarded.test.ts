@@ -23,6 +23,8 @@ const NOT_ORIGIN_CHECKED: Record<string, string> = {
 	'account-deletion/me POST': 'its own same-origin and JSON-only check (account-deletion-me.ts)',
 	'account-deletion/request POST': 'no session: the e-mail comes in the body',
 	'account-deletion/verify POST': 'no session: the deletion token comes in the body',
+	'assistant/consultation POST':
+		'runs serve() of its own file, which calls refuseForeignOrigin before it reads the session',
 	'auth/[...nextauth] POST':
 		"Auth.js's own handler, which checks its CSRF token on every sign-in, sign-out and session write",
 	'auth/_signin-workspace POST': 'sign-in: no session yet',
