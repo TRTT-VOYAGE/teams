@@ -16,7 +16,7 @@ Ever Teams is an **Open Work and Project Management Platform** built as a monore
 
 - Always run commands from the **repository root**.
 - Node.js: **>= 24.x.x** (see `package.json` engines and `.nvmrc`).
-- Primary package manager: **Yarn 1.x** (lockfile: `yarn.lock`).
+- Primary package manager: **Yarn 1.x** (lockfile: `yarn.lock`). There is one lock file for every workspace: the root `yarn.lock`. Yarn 1 ignores a `yarn.lock` inside `apps/*` or `packages/*`, so do not add one there. The only other lock file is `apps/server-web/release/app/yarn.lock`: that folder is outside the workspace and the desktop build installs it on its own.
 - Build orchestration: **Turbo** + **Nx** for workspace management.
 - Scripts should be invoked via `yarn`; avoid calling `npm` or `pnpm`.
 
