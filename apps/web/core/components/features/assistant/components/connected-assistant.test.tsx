@@ -4,6 +4,7 @@ import { companyConsultations, type CompanyAnswer } from '@ever-teams/services';
 import { ConnectedAssistant } from './connected-assistant';
 
 const mockScope = { org: 'first', owner: 'member', team: 'one' };
+let mockHeldTeam: string | undefined;
 jest.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 jest.mock('@/core/components/duplicated-components/_button', () => ({ Button: 'button' }));
 jest.mock('@/core/components/icons', () => ({ ArrowUp: 'span', Stop: 'span' }));
@@ -14,7 +15,10 @@ jest.mock('jotai', () => ({
 jest.mock('@/core/lib/auth/tab-organization', () => ({
 	TAB_SCOPE_CHANGED_EVENT: 'scope',
 	TAB_TEAM_HEADER: 'x-tab-team-id',
-	tabScope: () => ({ held: false }),
+	tabScope: () =>
+		mockHeldTeam
+			? { held: true, organizationId: mockScope.org, teamId: mockHeldTeam, accessToken: 'held' }
+			: { held: false },
 	requestAccessToken: () => 'fixture'
 }));
 jest.mock('@/core/lib/helpers/cookies', () => ({
@@ -58,11 +62,40 @@ describe('connected assistant', () => {
 		if (!crypto.randomUUID)
 			Object.defineProperty(crypto, 'randomUUID', { value: () => '22222222-2222-4222-8222-222222222222' });
 	});
+	afterEach(() => {
+		mockHeldTeam = undefined;
+		jest.restoreAllMocks();
+	});
 	beforeEach(() => {
 		Object.assign(mockScope, { org: 'first', owner: 'member', team: 'one' });
 		client.available.mockReset().mockResolvedValue(true);
 		client.ask.mockReset().mockResolvedValue(result);
 	});
+	it('names this tab’s team for both operations without forwarding a bearer from the shared session', async () => {
+		render(<ConnectedAssistant />);
+		await submit();
+		expect(await screen.findByText('Approved guide')).toBeTruthy();
+		for (const context of [client.available.mock.calls[0][0], client.ask.mock.calls[0][0]]) {
+			expect(context).toMatchObject({ 'x-expected-team': 'one', 'x-tab-team-id': 'one' });
+			expect(context).not.toHaveProperty('Authorization');
+		}
+	});
+
+	it('catches a stale held team before sending a question and shows only the generic refusal', async () => {
+		mockHeldTeam = 'one';
+		render(<ConnectedAssistant />);
+		await screen.findByRole('textbox');
+		expect(client.available.mock.calls[0][0]).toMatchObject({
+			Authorization: 'Bearer held',
+			'x-tab-team-id': 'one'
+		});
+		mockHeldTeam = 'two';
+		await submit();
+		expect(await screen.findByText('chatView.COMPANY_UNAVAILABLE')).toBeTruthy();
+		expect(client.ask).not.toHaveBeenCalled();
+		expect(screen.queryByText('Scope changed')).toBeNull();
+	});
+
 	it('never sends stored history, personal settings, voice or files, and clears answers on account change', async () => {
 		const stored = jest.spyOn(Storage.prototype, 'getItem');
 		const write = jest.spyOn(Storage.prototype, 'setItem');
@@ -81,9 +114,6 @@ describe('connected assistant', () => {
 		changeScope({ owner: 'next-user' });
 		expect(screen.queryByText('Approved guide')).toBeNull();
 		expect(screen.queryByRole('textbox')).toBeNull();
-	});
-	afterEach(() => {
-		jest.restoreAllMocks();
 	});
 	it('aborts on organization switch and drops an already dispatched result', async () => {
 		let release!: (reply: CompanyAnswer) => void;
