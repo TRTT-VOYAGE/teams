@@ -82,8 +82,11 @@ function headers(scope: ConsultationScope) {
 	if (tab.held) {
 		if (!tab.accessToken || tab.organizationId !== scope.organizationId) throw new Error('Scope changed');
 		values.Authorization = 'Bearer ' + tab.accessToken;
-		if (tab.teamId) values[TAB_TEAM_HEADER] = tab.teamId;
+		if ((tab.teamId ?? '') !== (scope.teamId ?? '')) throw new Error('Scope changed');
 	}
+	// The active team belongs to this tab. The shared cookie may name another
+	// team in the same organization even when no separate bearer is needed.
+	if (scope.teamId) values[TAB_TEAM_HEADER] = scope.teamId;
 	return values;
 }
 

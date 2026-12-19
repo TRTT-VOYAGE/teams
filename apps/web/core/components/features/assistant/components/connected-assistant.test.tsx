@@ -63,6 +63,16 @@ describe('connected assistant', () => {
 		client.available.mockReset().mockResolvedValue(true);
 		client.ask.mockReset().mockResolvedValue(result);
 	});
+	it('names this tab’s team for both operations without forwarding a bearer from the shared session', async () => {
+		render(<ConnectedAssistant />);
+		await submit();
+		expect(await screen.findByText('Approved guide')).toBeTruthy();
+		for (const context of [client.available.mock.calls[0][0], client.ask.mock.calls[0][0]]) {
+			expect(context).toMatchObject({ 'x-expected-team': 'one', 'x-tab-team-id': 'one' });
+			expect(context).not.toHaveProperty('Authorization');
+		}
+	});
+
 	it('never sends stored history, personal settings, voice or files, and clears answers on account change', async () => {
 		const stored = jest.spyOn(Storage.prototype, 'getItem');
 		const write = jest.spyOn(Storage.prototype, 'setItem');

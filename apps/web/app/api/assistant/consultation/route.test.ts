@@ -90,6 +90,89 @@ describe('connected Gauzy consultations', () => {
 		expect((await GET(req(undefined, { 'x-expected-team': '' }))).status).toBe(200);
 	});
 
+	it('verifies a different team in this organization for each tab check and question', async () => {
+		const tab = { 'x-tab-team-id': requestId, 'x-expected-team': requestId };
+		const membership = {
+			id: requestId,
+			tenantId: 'tenant',
+			organizationId,
+			isActive: true,
+			members: [{ employeeId: 'employee', isActive: true }]
+		};
+		check.mockResolvedValue({ ...auth, user: { ...auth.user, employee: { id: 'employee' } } });
+		send.mockResolvedValueOnce(Response.json(membership))
+			.mockResolvedValueOnce(Response.json({ available: true }))
+			.mockResolvedValueOnce(Response.json(membership))
+			.mockResolvedValueOnce(stream(chunk(event) + done));
+		expect((await GET(req(undefined, tab))).status).toBe(200);
+		expect(await readCompanyAnswer(await POST(req(input, tab)), requestId)).toEqual(result);
+		for (const i of [0, 2]) {
+			const [url, options] = send.mock.calls[i];
+			const target = new URL(url);
+			expect(target.origin + target.pathname).toBe('https://gauzy.example/api/organization-team/' + requestId);
+			expect(target.searchParams.get('relations[0]')).toBe('members');
+			expect(options).toMatchObject({
+				method: 'GET',
+				cache: 'no-store',
+				credentials: 'omit',
+				redirect: 'error',
+				headers: {
+					Authorization: 'Bearer synthetic-member',
+					'Tenant-Id': 'tenant',
+					'Organization-Id': organizationId
+				}
+			});
+			expect(options.body).toBeUndefined();
+			expect(JSON.stringify(send.mock.calls[i + 1][1].headers)).not.toContain('x-tab-team-id');
+		}
+	});
+
+	it('rejects stale tab context before any call and refuses a membership lost after the availability check', async () => {
+		const tab = { 'x-tab-team-id': requestId, 'x-expected-team': requestId };
+		expect((await GET(req(undefined, tab))).status).toBe(403);
+		check.mockResolvedValue({ ...auth, user: { ...auth.user, employee: { id: 'employee' } } });
+		const mismatches: Record<string, string>[] = [
+			{ 'x-expected-team': 'team' },
+			{ 'x-tab-team-id': 'wrong' },
+			{ 'x-expected-organization': requestId },
+			{ 'x-expected-user': 'different' },
+			{ 'x-expected-tenant': 'other' },
+			{ authorization: 'Bearer rejected-tab' }
+		];
+		for (const mismatch of mismatches) {
+			expect((await POST(req(input, { ...tab, ...mismatch }))).status).toBe(403);
+		}
+		expect(send).not.toHaveBeenCalled();
+		const team = {
+			id: requestId,
+			tenantId: 'tenant',
+			organizationId,
+			isActive: true,
+			members: [{ employeeId: 'employee', isActive: true }]
+		};
+		send.mockResolvedValueOnce(Response.json(team)).mockResolvedValueOnce(Response.json({ available: true }));
+		expect((await GET(req(undefined, tab))).status).toBe(200);
+		for (const changed of [
+			{ id: conversationId },
+			{ organizationId: conversationId },
+			{ tenantId: 'other' },
+			{ isArchived: true },
+			{ isActive: false },
+			{ deletedAt: '2026-01-10' },
+			{ members: [] },
+			{ members: [{ employeeId: 'foreign', isActive: true }] },
+			{ members: [{ employeeId: 'employee', isActive: false }] },
+			{ members: [{ employeeId: 'employee', isActive: true, isArchived: true }] },
+			{ members: [{ employeeId: 'employee', isActive: true, deletedAt: '2026-01-10' }] }
+		]) {
+			send.mockResolvedValueOnce(Response.json({ ...team, ...changed }));
+			expect((await POST(req(input, tab))).status).toBe(403);
+		}
+		send.mockResolvedValueOnce(new Response(null, { status: 403 }));
+		expect((await POST(req(input, tab))).status).toBe(403);
+		expect(send.mock.calls.every(([, options]) => options.method === 'GET')).toBe(true);
+	});
+
 	it('uses the live scoped user and projects only local availability and a completed answer', async () => {
 		send.mockResolvedValueOnce(
 			Response.json({ available: true, profiles: true, credential: 'hidden' })

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { parseCompanyQuestion, readCompanyAnswer, readCompanyBody, type CompanyQuestion } from '@ever-teams/services';
 import { GAUZY_API_SERVER_URL } from '@/core/constants/config/constants';
+import { TAB_TEAM_HEADER } from '@/core/lib/auth/tab-team-header';
 import { connectedAssistantEnabled } from '@/core/lib/ai/connected-assistant';
 import { takeAiCall, rateLimitedResponse } from '@/core/lib/ai/rate-limit';
 import { authenticatedGuard } from '@/core/services/server/guards/authenticated-guard-app';
@@ -25,6 +26,54 @@ function approvedOrigin(): boolean {
 	return url.origin === configured && (url.protocol === 'https:' || local);
 }
 
+// A same-organization switch in a second tab changes only the shared team
+// cookie. Check the first tab's membership against Gauzy on both GET and POST.
+// Neither team header selects an organization or grants access on its own.
+async function activeTabMember(
+	teamId: string,
+	employeeId: string,
+	tenantId: string,
+	organizationId: string,
+	token: string,
+	signal: AbortSignal
+): Promise<boolean> {
+	const params = new URLSearchParams({ organizationId, tenantId, 'relations[0]': 'members' });
+	const response = await fetch(GAUZY_API_SERVER_URL + '/organization-team/' + teamId + '?' + params, {
+		method: 'GET',
+		signal,
+		cache: 'no-store',
+		redirect: 'error',
+		credentials: 'omit',
+		headers: {
+			Authorization: 'Bearer ' + token,
+			'Tenant-Id': tenantId,
+			'Organization-Id': organizationId,
+			Accept: 'application/json'
+		}
+	});
+	if (response.status !== 200 || response.redirected) {
+		await response.body?.cancel();
+		return false;
+	}
+	const team = JSON.parse(await readCompanyBody(response, 524288));
+	return (
+		team?.id === teamId &&
+		team.tenantId === tenantId &&
+		team.organizationId === organizationId &&
+		team.isActive === true &&
+		team.isArchived !== true &&
+		team.deletedAt == null &&
+		Array.isArray(team.members) &&
+		team.members.some(
+			(member: { employeeId?: string; isActive?: boolean; isArchived?: boolean; deletedAt?: string }) =>
+				member?.employeeId === employeeId &&
+				member.isActive === true &&
+				member.isArchived !== true &&
+				member.deletedAt == null
+		)
+	);
+}
+
 async function serve(req: Request) {
 	if (!connectedAssistantEnabled()) return refuse(404);
 	const foreign = refuseForeignOrigin(req);
@@ -34,6 +83,8 @@ async function serve(req: Request) {
 	const session = await authenticatedGuard(req, new NextResponse(), { fresh: true });
 	if (!session.user) return refuse(session.status ?? 401);
 	const { user, tenantId, organizationId, teamId, access_token } = session;
+	const expectedTeam = req.headers.get('x-expected-team');
+	const tabTeam = req.headers.get(TAB_TEAM_HEADER);
 	// These expectations can only veto an outdated tab. Authority comes from the live session and Gauzy.
 	if (
 		!access_token ||
@@ -45,7 +96,8 @@ async function serve(req: Request) {
 		req.headers.get('x-expected-user') !== user.id ||
 		req.headers.get('x-expected-tenant') !== tenantId ||
 		req.headers.get('x-expected-organization') !== organizationId ||
-		req.headers.get('x-expected-team') !== (teamId ?? '')
+		expectedTeam === null ||
+		(tabTeam !== null && tabTeam !== expectedTeam)
 	)
 		return refuse(403);
 	let turn: CompanyQuestion | undefined;
@@ -63,6 +115,19 @@ async function serve(req: Request) {
 		? '/ai-chat/conversations/' + turn.conversationId + '/consultations'
 		: '/ever-connect/company-consultation';
 	const signal = AbortSignal.any([req.signal, AbortSignal.timeout(10000)]);
+	if (expectedTeam !== (teamId ?? '')) {
+		// Held cross-organization sessions already have their own checked tab
+		// context. Never recover a refused bearer or a missing team from a header.
+		const employeeId = user.employee?.id;
+		if (
+			req.headers.has('authorization') ||
+			!employeeId ||
+			!tabTeam ||
+			!uuid.test(tabTeam) ||
+			!(await activeTabMember(tabTeam, employeeId, tenantId, organizationId, access_token, signal))
+		)
+			return refuse(403);
+	}
 	const response = await fetch(
 		GAUZY_API_SERVER_URL + path + '?organizationId=' + encodeURIComponent(organizationId),
 		{
