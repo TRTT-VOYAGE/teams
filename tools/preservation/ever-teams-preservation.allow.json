@@ -778,5 +778,25 @@
 	{
 		"id": "removed:testNames:apps/web/playwright/suites/lane-c/permissions-page-ui.spec.ts::8 · a refused permissions read (500): the ten rows still print, all Deactivated, with no failure copy of its own::#1",
 		"reason": "Renamed by #5961 to '8 · a refused permissions read (500): the seven rows still print, all Deactivated, with no failure copy of its own': the same check, with the seven rows of #5874 (#5729, already on stage). Test code only."
+	},
+	{
+		"id": "removed:publicExports:packages/toolkit/builder/app/plasmic/components/index.ts::runtime::TeamsModernCloc",
+		"reason": "The builder block is now named TeamsModernTimer (8ccd8d4, the change that took the Cloc names out of Ever Teams). Same component and props, and its registration in plasmic-init-client.tsx moved with it."
+	},
+	{
+		"id": "removed:publicExports:packages/toolkit/builder/app/plasmic/components/timer/index.ts::runtime::TeamsModernCloc",
+		"reason": "The builder block is now named TeamsModernTimer (8ccd8d4, the change that took the Cloc names out of Ever Teams). Same component and props, and its registration in plasmic-init-client.tsx moved with it."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/components/features/daily-plan/create-daily-plan-form-modal.test.tsx::preselects tomorrow when a form mounted the day before is opened::#1",
+		"reason": "Renamed by #5985 to 'preselects today when a form mounted the day before is opened': since that change the form opens on today, or on the first day the task is not planned on yet."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/components/features/daily-plan/create-daily-plan-form-modal.test.tsx::closes the form with Select & close on an upcoming day::#1",
+		"reason": "Renamed by #5985 to 'closes the form with Select & close on the preselected day': the same check, on the day the form now opens with."
+	},
+	{
+		"id": "removed:testNames:apps/web/core/components/features/daily-plan/create-daily-plan-form-modal.test.tsx::plans the selected day while it is still upcoming::#1",
+		"reason": "Replaced by #5985 with 'plans today when no other day was picked' and 'plans the day the calendar shows when today is already planned': both submit the form and check the planned day."
 	}
 ]
