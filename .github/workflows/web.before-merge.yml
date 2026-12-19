@@ -148,6 +148,9 @@ jobs:
             --allow=tools/preservation/ever-teams-preservation.allow.json \
             --out=artifacts/ever-teams-surface.json
 
+      # The app imports @ever-teams/services from its built files, and the kit build above does not cover it
+      - name: Build the services package
+        run: yarn build:services
       - name: Typecheck Web
         run: yarn workspace @ever-teams/web tsc --noEmit -p tsconfig.json
 
