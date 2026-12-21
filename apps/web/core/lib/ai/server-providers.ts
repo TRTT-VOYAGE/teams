@@ -34,7 +34,7 @@ const CLOUDFLARE_CHAT_MODELS: Record<string, string> = {
 
 const CHAT_GROUPS = [GPT_OSS_120B, GPT_OSS_20B];
 
-const DEFAULT_OPENAI_CHAT_MODEL = 'gpt-5-mini';
+const DEFAULT_OPENAI_CHAT_MODEL = 'gpt-6.1-terra';
 const DEFAULT_OPENAI_TRANSCRIPTION_MODEL = 'gpt-4o-mini-transcribe';
 const OPENROUTER_CHAT_MODEL = 'openai/gpt-4o-mini';
 const DEEPGRAM_TRANSCRIPTION_MODEL = 'nova-3';
